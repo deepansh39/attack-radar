@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Attack Radar — a live dashboard of global web (Layer 7) and network DDoS (Layer 3) attacks by country and attack type, powered by the Cloudflare Radar API.">
+  <title>Attack Radar — Global attack activity</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/fx.css">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/vendor/chartjs/chart.umd.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <img src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true">
+      <div class="brand-text">
+        <strong>Attack Radar</strong>
+        <span class="brand-sub">Global attack activity</span>
+      </div>
+    </div>
+
+    <nav class="layer-toggle" role="group" aria-label="Attack layer">
+      <button type="button" id="layer-l7" class="layer-btn is-active" aria-pressed="true" data-layer="l7" title="HTTP/application-layer attacks such as SQLi, XSS and DDoS aimed at websites.">
+        Web attacks <span class="muted">(L7)</span>
+      </button>
+      <button type="button" id="layer-l3" class="layer-btn" aria-pressed="false" data-layer="l3" title="Network-layer DDoS aimed at infrastructure, such as SYN or UDP floods.">
+        Network DDoS <span class="muted">(L3)</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button type="button" id="theme-toggle" class="icon-btn" title="Switch theme">
+        <span data-theme-label>Dark</span>
+      </button>
+      <div class="refresh" role="status" aria-live="off">
+        <button type="button" id="refresh-btn" class="icon-btn" aria-label="Pause auto-refresh" title="Pause / resume auto-refresh">
+          <span data-refresh-label>Pause</span>
+        </button>
+        <span class="countdown" id="countdown" aria-live="polite">—</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="banner" id="banner" aria-live="polite">Loading the latest attack picture…</p>
+
+    <section class="kpis" id="kpis" aria-label="Key figures">
+      <article class="kpi"><span class="kpi-label">Most targeted country</span><span class="kpi-value" data-kpi="country">—</span><span class="kpi-sub" data-kpi="country-sub">—</span></article>
+      <article class="kpi"><span class="kpi-label">Biggest spike</span><span class="kpi-value" data-kpi="spike">—</span><span class="kpi-sub" data-kpi="spike-sub">—</span></article>
+      <article class="kpi"><span class="kpi-label">Top attack type</span><span class="kpi-value" data-kpi="type">—</span><span class="kpi-sub" data-kpi="type-sub">—</span></article>
+      <article class="kpi"><span class="kpi-label">Last update</span><span class="kpi-value" data-kpi="updated">—</span><span class="kpi-sub" data-kpi="updated-sub">—</span></article>
+    </section>
+
+    <div class="grid-main">
+      <section class="map-section" aria-labelledby="map-title">
+        <div class="panel-head">
+          <h2 id="map-title">World attack map</h2>
+          <div class="map-controls">
+            <div class="direction-toggle" role="group" aria-label="Geographical perspective">
+              <label class="chip"><input type="radio" name="direction" value="target" checked> Targeted</label>
+              <label class="chip"><input type="radio" name="direction" value="origin"> Origin</label>
+            </div>
+            <div class="search" role="search">
+              <label for="country-search" class="sr-only">Search a country</label>
+              <input type="text" id="country-search" list="country-list" placeholder="Search a country…" autocomplete="off">
+              <datalist id="country-list"></datalist>
+            </div>
+          </div>
+        </div>
+        <div id="map" role="img" aria-label="World map shaded by share of attack activity. A data table with the same figures is provided below."></div>
+        <div id="map-legend" class="legend" aria-hidden="true"></div>
+        <div class="map-foot">
+          <button type="button" id="compare-btn" class="ghost-btn">Compare two countries</button>
+          <p class="map-note" id="map-note">Share of attack activity (%). Countries with under 1% are not labelled.</p>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-labelledby="panel-title">
+        <div class="panel-head">
+          <h2 id="panel-title">Country detail</h2>
+          <button type="button" id="panel-close" class="icon-btn" aria-label="Close country panel" hidden>×</button>
+        </div>
+        <div id="panel-body" class="panel-body">
+          <p class="placeholder">Click a country on the map, or search above, to see its share, rank, 24-hour trend and any spikes.</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="charts" aria-label="Charts">
+      <div class="chart-card">
+        <div class="panel-head"><h2>24-hour attack activity</h2><span class="muted" data-trend-unit>—</span></div>
+        <div class="canvas-wrap"><canvas id="trend-chart" role="img" aria-label="24-hour attack activity trend"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="panel-head">
+          <h2>History</h2>
+          <div class="range-toggle" role="group" aria-label="History range">
+            <button type="button" class="range-btn is-active" data-range="24h" aria-pressed="true">24h</button>
+            <button type="button" class="range-btn" data-range="3d" aria-pressed="false">3 days</button>
+            <button type="button" class="range-btn" data-range="7d" aria-pressed="false">7 days</button>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="history-chart" role="img" aria-label="Historical attack share"></canvas></div>
+      </div>
+    </section>
+
+    <div class="grid-bottom">
+      <section class="chart-card" aria-labelledby="types-title">
+        <div class="panel-head"><h2 id="types-title">Attack types</h2></div>
+        <div id="types-body" class="types-body"></div>
+      </section>
+      <section class="chart-card" aria-labelledby="spikes-title">
+        <div class="panel-head"><h2 id="spikes-title">Spikes</h2></div>
+        <ul id="spikes-list" class="spikes-list"></ul>
+        <p id="spikes-empty" class="placeholder" hidden>No spikes yet. Spikes appear once a country's share jumps at least 50% above its recent baseline.</p>
+      </section>
+    </div>
+
+    <section class="datatable-section" aria-labelledby="dt-title">
+      <div class="panel-head">
+        <h2 id="dt-title">Data table</h2>
+        <div class="export">
+          <button type="button" id="export-csv" class="ghost-btn">Download CSV</button>
+          <button type="button" id="export-png" class="ghost-btn">Download charts PNG</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table id="datatable" class="datatable">
+          <thead><tr><th scope="col">Rank</th><th scope="col">Code</th><th scope="col">Country</th><th scope="col">Share</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" role="contentinfo">
+    <p>Attack data: <strong>Cloudflare Radar</strong> API (CC BY-NC 4.0). Values are shares of observed activity, not absolute attack counts.</p>
+    <p>Attack Radar is an independent project and is not affiliated with Cloudflare. Observed through Cloudflare's network — not a census of every attack on the internet.</p>
+  </footer>
+
+  <!-- First-visit how-to overlay -->
+  <div id="howto" class="overlay" role="dialog" aria-modal="true" aria-labelledby="howto-title" hidden>
+    <div class="overlay-card">
+      <h2 id="howto-title">How to read this dashboard</h2>
+      <ol>
+        <li><strong>Most targeted country</strong> is where the largest share of attacks is directed right now.</li>
+        <li>The <strong>map</strong> shades each country by its share of attack activity. Darker countries see more. Click one for detail.</li>
+        <li><strong>Spikes</strong> flag countries whose share jumped at least 50% above their recent baseline.</li>
+        <li>Switch <strong>Web attacks / Network DDoS</strong> to change layer. Toggle <strong>Targeted / Origin</strong> to see where attacks go or come from.</li>
+        <li>Everything refreshes automatically every 5 minutes. Use Pause to freeze the view.</li>
+      </ol>
+      <div class="overlay-actions">
+        <button type="button" id="howto-close" class="primary-btn">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error overlay -->
+  <div id="error" class="overlay" role="alertdialog" aria-live="assertive" aria-modal="true" aria-labelledby="error-title" hidden>
+    <div class="overlay-card">
+      <h2 id="error-title">Couldn't load attack data</h2>
+      <p id="error-msg">Something went wrong reaching the data source.</p>
+      <div class="overlay-actions">
+        <button type="button" id="error-retry" class="primary-btn">Retry</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/fx.js"></script>
+</body>
+</html>

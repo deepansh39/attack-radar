@@ -1,0 +1,39 @@
+/* Attack Radar: VFX layer, loaded after style.css.
+   Sonar palette (deep ocean ink, ice cyan, threat coral). Every effect hangs off html[data-fx]. */
+:root{--bg:#050d14;--bg-2:#07131c;--panel:#0b1822;--panel-2:#10202c;--border:#1c3445;--border-soft:#142634;--text:#e4f1f6;--muted:#8aa5b4;--accent:#5ad8ec;--accent-text:#5ad8ec;--accent-dim:rgba(90,216,236,.14);--crit:#ff5468;--warn:#ffb547;--ok:#5ad8ec;--on-accent:#021419;--map-ocean:#040b12;--map-line:#27455a;--grid-line:rgba(90,216,236,.06);--skel:linear-gradient(90deg,#10202c 25%,#183040 37%,#10202c 63%)}
+[data-theme="light"]{--bg:#e9f2f6;--bg-2:#dfeaf0;--panel:#fff;--panel-2:#f1f7fa;--border:#c3d6e0;--border-soft:#d6e4ec;--text:#0c1f2b;--muted:#4c6272;--accent:#0a6f86;--accent-text:#075a6e;--accent-dim:rgba(10,111,134,.12);--crit:#d6213f;--warn:#b8790b;--ok:#0a6f86;--on-accent:#fff;--map-ocean:#d3e5ee;--map-line:#8fb0c2;--grid-line:rgba(10,111,134,.07);--skel:linear-gradient(90deg,#e9f2f6 25%,#dae7ee 37%,#e9f2f6 63%)}
+
+/* ambient: aurora wash + fading grid (static, no motion) */
+body{background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%),radial-gradient(700px 500px at -5% 105%,color-mix(in srgb,var(--crit) 6%,transparent),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg-2));background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000 0,transparent 75%);mask-image:radial-gradient(ellipse at 50% 0,#000 0,transparent 75%)}
+.topbar{background:color-mix(in srgb,var(--bg) 78%,transparent)}
+.kpi,.map-section,.side-panel,.chart-card,.datatable-section{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 6%,transparent),var(--shadow)}
+.kpi-value{text-shadow:0 0 18px color-mix(in srgb,var(--accent) 45%,transparent)}
+.spike-item{box-shadow:0 0 0 1px color-mix(in srgb,var(--crit) 25%,transparent),0 0 18px color-mix(in srgb,var(--crit) 14%,transparent)}
+.leaflet-interactive{transition:filter .15s}
+.leaflet-interactive:hover{filter:drop-shadow(0 0 6px var(--accent))}
+
+/* the one big moment: radar scope over the map (range rings + rotating sweep) */
+#map::before{content:"";position:absolute;inset:0;z-index:790;pointer-events:none;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 13%,color-mix(in srgb,var(--accent) 16%,transparent) 13% 13.3%)}
+#map::after{content:"";position:absolute;left:50%;top:50%;width:230%;aspect-ratio:1;z-index:800;pointer-events:none;will-change:transform;background:conic-gradient(from 0deg,transparent 0 314deg,color-mix(in srgb,var(--accent) 26%,transparent) 359deg,color-mix(in srgb,var(--accent) 58%,transparent) 360deg);transform:translate(-50%,-50%) rotate(0deg);animation:fx-sweep 10s linear infinite}
+@keyframes fx-sweep{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* hotspot pings on the most targeted countries (markers created in map.js) */
+.fx-pulse{pointer-events:none}
+.fx-pulse::after{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.fx-pulse i{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--accent);opacity:0;animation:fx-ping 2.6s ease-out infinite}
+.fx-pulse i+i{animation-delay:1.3s}
+.fx-pulse.is-top::after{background:var(--crit);box-shadow:0 0 12px var(--crit)}
+.fx-pulse.is-top i{border-color:var(--crit);animation-duration:1.8s}
+.fx-pulse.is-top i+i{animation-delay:.9s}
+@keyframes fx-ping{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+
+/* live signal beside the refresh countdown, and the effects switch */
+.countdown::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:fx-live 2s ease-in-out infinite}
+@keyframes fx-live{50%{opacity:.35}}
+#fx-toggle[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-text)}
+
+/* off switch and reduced motion */
+html[data-fx="off"] #map::before,html[data-fx="off"] #map::after,html[data-fx="off"] .fx-pulse,html[data-fx="off"] .countdown::before{display:none}
+html[data-fx="off"] .kpi-value{text-shadow:none}
+@media (prefers-reduced-motion:reduce){#map::after,.fx-pulse i{display:none}.countdown::before{animation:none}}

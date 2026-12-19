@@ -1,0 +1,20 @@
+{
+  "name": "attack-radar",
+  "version": "1.0.0",
+  "description": "Live dashboard for web (L7) and network DDoS (L3) attacks by country and attack type, powered by the Cloudflare Radar API.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler pages dev public --kv HISTORY",
+    "test": "node --test test/*.test.js",
+    "lint": "find functions test -name '*.js' -print0 | xargs -0 -n1 node --check",
+    "deploy": "wrangler pages deploy public"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
