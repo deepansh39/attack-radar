@@ -134,12 +134,12 @@ UI and docs.
 
 ## About the author
 
-_[Your name]_ — B.Tech CSE graduate focused on application security, web
+_Deepanshu_ — B.Tech CSE graduate focused on AI-application security, web
 penetration testing, and bug bounty. This project demonstrates API integration,
 secure frontend engineering, threat modelling, and self-pentesting for a
 public portfolio.
 
 - GitHub: [@deepansh39](https://github.com/deepansh39)
-- _[Add: email / bug-bounty profile / blog]_
+- _[medium:https://medium.com/@deepanshuladwal29]_
 
 > Replace `deepansh39` throughout this file before publishing.
